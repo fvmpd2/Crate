@@ -10,7 +10,7 @@ Open https://github.com/fvmpd2/Crate/settings/pages. Under Build and deployment 
 
 Open Library and download sample-tracks.csv as a template. Save your spreadsheet as CSV (UTF-8). Word, PDF and Excel .xlsx files are not accepted directly; export a spreadsheet as CSV first.
 
-Required column: title. Recommended: artist. Supply either a tags column with values separated by |, or individual criteria columns such as tempo, energy, mood, vocalist, arrangement, sound source, groove, texture, era feel and setting. Custom criteria columns are supported. Use consistent spelling for values; filtering is exact.
+Required column: title. Recommended: artist. Supply either a tags column with values separated by |, or individual criteria columns such as tempo, energy, mood, vocalist, arrangement, sound source, groove, texture, era feel and setting. Custom criteria columns are supported. Use `mood 1` and `mood 2` to give a song two values under the same Mood filter. Empty cells are skipped and repeated values are saved once. Use consistent spelling for values; filtering is exact.
 
 Example:
 
