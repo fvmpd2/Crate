@@ -38,7 +38,7 @@ To attach MP3s during a CSV import, use **MP3s for this import** before choosing
 
 In **Library → YouTube matching setup**, enter your own YouTube Data API v3 key. Restrict it to that API and your site's HTTP referrer (for the hosted app, `https://fvmpd2.github.io/*`). Crate keeps the key for the current tab session.
 
-CSV imports search for songs with an artist and no attached MP3 or existing YouTube link. Crate prioritises artist Topic releases, official audio, and lyric videos, and skips identifiable music videos and unrequested alternate performances. It attaches a suggestion when the title, artist, and upload metadata support a match. Listen to confirm the recording. Use **Find missing YouTube links** to retry or search existing songs.
+CSV imports search for songs with an artist and no attached MP3 or existing YouTube link. Crate prioritises artist Topic releases, official audio, and lyric videos, and skips identifiable music videos and unrequested alternate performances. It attaches a suggestion when the title, artist, and upload metadata support a match. Listen to confirm the recording. Use **Find missing YouTube links** to search eligible songs. Crate remembers completed searches that found no match and skips them in later bulk runs. Use **Retry YouTube match** on a song to search it again. Songs interrupted by errors remain eligible.
 
 ## Development
 
