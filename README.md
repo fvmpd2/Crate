@@ -32,7 +32,13 @@ Open the same website on both devices. Each browser saves its own library and pl
 
 ## Optional audio
 
-Import MP3s whose filenames match song titles. Audio is available for the current browser session and must be reselected after reopening. Backups include metadata and playlists, not MP3 files. Imported documents and audio stay in your browser; the app does not upload them to GitHub. Do not commit personal libraries or MP3s into this public repository.
+To attach MP3s during a CSV import, use **MP3s for this import** before choosing the CSV. Each filename must match a unique CSV song title. You can also attach MP3s separately. Audio is available for the current browser session and must be reselected after reopening. Backups include metadata and playlists, not MP3 files. Imported documents and audio stay in your browser; the app does not upload them to GitHub. Do not commit personal libraries or MP3s into this public repository.
+
+## Automatic YouTube links
+
+In **Library → YouTube matching setup**, enter your own YouTube Data API v3 key. Restrict it to that API and your site's HTTP referrer (for the hosted app, `https://fvmpd2.github.io/*`). Crate keeps the key for the current tab session.
+
+CSV imports search for songs with an artist and no attached MP3 or existing YouTube link. Crate prioritises artist Topic releases, official audio, and lyric videos, and skips identifiable music videos and unrequested alternate performances. It attaches a suggestion when the title, artist, and upload metadata support a match. Listen to confirm the recording. Use **Find missing YouTube links** to retry or search existing songs.
 
 ## Development
 
