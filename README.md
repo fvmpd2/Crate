@@ -24,7 +24,7 @@ Imports add songs; a matching title and artist updates the existing entry. Remov
 
 ## Make playlists
 
-Choose Build a mix, clear filters, and select criteria. Search within any tag category and choose **Select all matching** to select every option containing the keyword. A track must match at least one selected option in each selected category. Save the result with a name. Tracks may appear in any number of playlists. Tag edits affect future matching; saved playlists keep their original song membership.
+Choose Build a mix, clear filters, and select criteria. Search within any tag category and choose **Select all matching** to select every option containing the keyword. A track must match at least one selected option in each selected category. Save the result with a name. Tracks may appear in any number of playlists. Tag edits affect future matching; saved playlists keep their original song membership. Filter by whether a song has a saved YouTube link. Use **Play on YouTube** on a current mix or saved playlist to open its linked songs as a temporary YouTube queue. Unlinked songs are skipped, and queues with more than 50 linked songs open in parts.
 
 ## Laptop and phone
 
