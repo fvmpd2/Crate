@@ -143,7 +143,7 @@ function youtubePlaylistLinks(tracks) {
   return wrapper;
 }
 
-function searchURL(s){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(s.artist+' '+s.title+' official audio')}
+function searchURL(s){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(youtubeSearchQuery(s))}
 function downloadFile(name,text,type){let u=URL.createObjectURL(new Blob([text],{type})),a=el('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportPlaylist(l){let tracks=l.ids.map(id=>songs.find(s=>s.id===id)).filter(Boolean),quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';let rows=[['title','artist','tags','youtube_url','youtube_status','youtube_search_url'],...tracks.map(s=>[s.title,s.artist,s.tags.join('|'),videoURL(s.youtubeUrl),s.youtubeStatus||'',searchURL(s)])];downloadFile((l.name.replace(/[^\w -]/g,'')||'playlist')+'.csv','\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');msg('Playlist exported. Unmatched songs include a YouTube search link, not a verified video.')}
 const pendingMatches = new Map();
