@@ -42,7 +42,17 @@ if (s.youtubeSearchedAt && Number.isFinite(searchedAt.getTime())) {
 if (canMatch(s)) {
   const searched = wasSearched(s);
   if (searched) r.append(el('small', 'Searched · no match'));
-  r.append(btn(searched ? 'Retry YouTube match' : 'Find YouTube link', () => matchMissing([s], { retry: true })));
+  const status = el('small');
+  status.setAttribute('role', 'status');
+  const search = btn(searched ? 'Retry YouTube match' : 'Find YouTube link', () => {
+    updateSongSearch(s, 'Queued for YouTube search.', true);
+    void matchMissing([s], { retry: true });
+  });
+  const state = individualSearches.get(s) || {};
+  Object.assign(state, { status, search });
+  individualSearches.set(s, state);
+  updateSongSearch(s, state.message || '', state.pending);
+  r.append(search, status);
 }
 r.append(btn('Video link',()=>{let value=prompt('YouTube video URL (leave empty to remove)',s.youtubeUrl||'');if(value===null)return;let url=videoURL(value);if(value&&!url)return msg('Enter a valid YouTube watch or youtu.be URL.');s.youtubeUrl=url;s.youtubeStatus=url?'confirmed':'';delete s.youtubeNoMatch;persist();render()}))}if(edit)r.append(btn('Tags',()=>{let t=prompt('Tags, separated by commas',s.tags.join(', '));if(t!==null){s.tags=t.split(',').map(x=>x.trim()).filter(Boolean);persist();render()}}));app.append(r)})}function render(){document.querySelector('#nav').replaceChildren(...['Build a mix','Playlists','Library'].map(t=>btn(t,()=>{tab=t;render()},tab===t?'active':'')));app.replaceChildren();if(tab==='Build a mix'){
   const panel = el('section', '', 'panel');
@@ -383,15 +393,38 @@ function saveYouTubeResult(song, best) {
   return true;
 }
 
+const individualSearches = new WeakMap();
+
+function updateSongSearch(song, message, pending = false) {
+  const state = individualSearches.get(song);
+  if (!state) return;
+  state.message = message;
+  state.pending = pending;
+  state.status.textContent = message;
+  state.status.hidden = !message;
+  state.search.disabled = pending;
+}
+
+function finishPendingSongSearches(message) {
+  for (const song of pendingMatches.keys()) {
+    if (individualSearches.get(song)?.pending) updateSongSearch(song, message);
+  }
+}
+
 async function matchMissing(tracks = songs, { retry = false, automatic = false } = {}) {
   const eligible = tracks.filter(song => canMatch(song) && (retry || !wasSearched(song)));
   if (!eligible.length) {
+    if (retry) tracks.forEach(song => updateSongSearch(song, 'This song is no longer eligible for YouTube matching.'));
     if (automatic) automaticSearchDay = pacificDate.format();
     else if (tracks === songs && !matching) msg('No unsearched songs need links. Use Retry YouTube match on an individual song to search it again.');
     return;
   }
   if (!youtubeKey()) {
-    if (!automatic) msg('Set up a YouTube API key in Library to attach links automatically.');
+    const message = 'Set up your YouTube API key in Library → YouTube matching setup.';
+    eligible.forEach(song => {
+      if (individualSearches.get(song)?.pending) updateSongSearch(song, message);
+    });
+    if (!automatic) msg(message);
     return;
   }
   eligible.forEach(song => pendingMatches.set(song, retry || pendingMatches.get(song) || false));
@@ -402,12 +435,17 @@ async function matchMissing(tracks = songs, { retry = false, automatic = false }
     if (navigator.locks) {
       await navigator.locks.request('crate-youtube-search', { ifAvailable: true }, async lock => {
         if (lock) await runYouTubeMatches(automatic);
-        else if (!automatic) msg('Crate is searching YouTube in another tab.');
+        else {
+          const message = 'Crate is searching YouTube in another tab. Try again when it finishes.';
+          finishPendingSongSearches(message);
+          if (!automatic) msg(message);
+        }
       });
     } else {
       await runYouTubeMatches(automatic);
     }
   } finally {
+    finishPendingSongSearches('Search paused. Try again.');
     pendingMatches.clear();
     matching = false;
   }
@@ -434,6 +472,7 @@ async function runYouTubeMatches(automatic) {
         break;
       }
       const { title, artist } = song;
+      if (individualSearches.get(song)?.pending) updateSongSearch(song, 'Searching YouTube…', true);
       msg('YouTube search ' + (used + 1) + ' of ' + dailySearchLimit + ' today · ' + title);
       const params = new URLSearchParams({
         part: 'snippet', type: 'video', videoCategoryId: '10', maxResults: '25', q: youtubeSearchQuery(song, retry && wasSearched(current)), key
@@ -469,11 +508,13 @@ async function runYouTubeMatches(automatic) {
       if (saveYouTubeResult(song, best)) {
         searched++;
         if (best) found++;
+        if (individualSearches.get(song)?.pending) updateSongSearch(song, best ? 'YouTube link saved.' : 'Search finished. No suitable video found.');
       }
     }
   } catch (error) {
     failure = error.name === 'TimeoutError' ? 'YouTube search timed out.' : error.message;
   }
+  if (failure) finishPendingSongSearches(failure);
   if (searched) render();
   const elapsed = Math.max(1, Math.round((performance.now() - started) / 1000));
   const summary = searched ? found + ' of ' + searched + ' YouTube links attached in ' + elapsed + 's. ' : '';
