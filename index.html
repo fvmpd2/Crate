@@ -24,9 +24,13 @@ if (!urls[s.id] || savedVideo) {
   if (savedVideo && s.youtubeStatus === 'suggested · review') {
     r.append(el('small', 'Review suggested', 'review-flag'));
   }
-}if(edit){if(canMatch(s) && wasSearched(s)){
-  r.append(el('small','Searched · no match'),btn('Retry YouTube match',()=>matchMissing([s],{retry:true})));
-}r.append(btn('Video link',()=>{let value=prompt('YouTube video URL (leave empty to remove)',s.youtubeUrl||'');if(value===null)return;let url=videoURL(value);if(value&&!url)return msg('Enter a valid YouTube watch or youtu.be URL.');s.youtubeUrl=url;s.youtubeStatus=url?'confirmed':'';delete s.youtubeNoMatch;persist();render()}))}if(edit)r.append(btn('Tags',()=>{let t=prompt('Tags, separated by commas',s.tags.join(', '));if(t!==null){s.tags=t.split(',').map(x=>x.trim()).filter(Boolean);persist();render()}}));app.append(r)})}function render(){document.querySelector('#nav').replaceChildren(...['Build a mix','Playlists','Library'].map(t=>btn(t,()=>{tab=t;render()},tab===t?'active':'')));app.replaceChildren();if(tab==='Build a mix'){
+}if(edit){
+if (canMatch(s)) {
+  const searched = wasSearched(s);
+  if (searched) r.append(el('small', 'Searched · no match'));
+  r.append(btn(searched ? 'Retry YouTube match' : 'Find YouTube link', () => matchMissing([s], { retry: true })));
+}
+r.append(btn('Video link',()=>{let value=prompt('YouTube video URL (leave empty to remove)',s.youtubeUrl||'');if(value===null)return;let url=videoURL(value);if(value&&!url)return msg('Enter a valid YouTube watch or youtu.be URL.');s.youtubeUrl=url;s.youtubeStatus=url?'confirmed':'';delete s.youtubeNoMatch;persist();render()}))}if(edit)r.append(btn('Tags',()=>{let t=prompt('Tags, separated by commas',s.tags.join(', '));if(t!==null){s.tags=t.split(',').map(x=>x.trim()).filter(Boolean);persist();render()}}));app.append(r)})}function render(){document.querySelector('#nav').replaceChildren(...['Build a mix','Playlists','Library'].map(t=>btn(t,()=>{tab=t;render()},tab===t?'active':'')));app.replaceChildren();if(tab==='Build a mix'){
   const panel = el('section', '', 'panel');
   panel.append(el('h2', 'Start with a feeling'), el('p', 'Search the tags in any category and select the options you want. Songs can match any selected option within a category and must match every selected category.'));
   panel.append(undoButton(), filterEditor(), btn('Clear filters', () => {
@@ -168,9 +172,9 @@ function bilingualArtistNames(artist) {
     ? [primary, alias] : [];
 }
 
-function youtubeSearchQuery(song) {
-  const [primary = song.artist] = bilingualArtistNames(song.artist);
-  return primary + ' ' + song.title;
+function youtubeSearchQuery(song, useAlternateName = false) {
+  const [primary = song.artist, alternate = primary] = bilingualArtistNames(song.artist);
+  return (useAlternateName ? alternate : primary) + ' ' + song.title;
 }
 
 const recordingVariant = /\b(cover|karaoke|live|remix|slowed|sped up|speed up|nightcore|reaction|tutorial|extended|instrumental|acoustic|unplugged|reverb|remaster(?:ed)?|demo|clean version|radio edit|taylors version|mashup|re recorded|alternate|version|music video|official video|cinematic|short film|video edit|mv)\b/g;
@@ -368,7 +372,7 @@ async function runYouTubeMatches(automatic) {
       const { title, artist } = song;
       msg('YouTube search ' + (used + 1) + ' of ' + dailySearchLimit + ' today · ' + title);
       const params = new URLSearchParams({
-        part: 'snippet', type: 'video', videoCategoryId: '10', maxResults: '25', q: youtubeSearchQuery(song), key
+        part: 'snippet', type: 'video', videoCategoryId: '10', maxResults: '25', q: youtubeSearchQuery(song, retry && wasSearched(current)), key
       });
       recordDailySearches(day, used + 1);
       const response = await fetch('https://www.googleapis.com/youtube/v3/search?' + params, {
@@ -449,7 +453,7 @@ function youtubeSettings() {
     msg('YouTube key removed. Automatic search is off.');
   }));
   panel.append(el('h2', 'YouTube links'), findYouTubeLinksButton(), section, el('p',
-    'With a saved key, Crate searches up to 100 times per Pacific Time day while the page is open. Songs with a saved link, an MP3, or a completed search with no match are skipped. Use Retry YouTube match to try a single song again.'));
+    'With a saved key, Crate searches up to 100 times per Pacific Time day while the page is open. Songs with a saved link, an MP3, or a completed search with no match are skipped. Use Find YouTube link or Retry YouTube match beside a song to search it individually.'));
   return panel;
 }
 
