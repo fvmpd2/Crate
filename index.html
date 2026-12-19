@@ -103,8 +103,12 @@ app.append(r)})}function render(){document.querySelector('#nav').replaceChildren
   const mixSummary = [filterSummary, linkSummary].filter(Boolean).join(' + ');
   panel.append(el('p', mixSummary || 'All songs · no filters selected'));
   app.append(panel);
-  const matches = songs.filter(song => matchesYouTubeLinkFilter(song) &&
-    groups.every(tags => tags.some(tag => song.tags.includes(tag))));
+  const matches = songs.filter(song => {
+    if (!matchesYouTubeLinkFilter(song)) return false;
+    if (!groups.length) return true;
+    const songTags = new Set(song.tags.map(mixFilterTag));
+    return groups.every(tags => tags.some(tag => songTags.has(tag)));
+  });
   renderMixResults(matches, mixSummary);
 }else if(tab==='Playlists'){app.append(el('h2','Your playlists'));if(!lists.length)app.append(el('p','Save your first mix from the playlist builder.'));lists.forEach(l=>{let heading=el('div','','bar');heading.append(el('h3',l.name),btn('Export CSV',()=>exportPlaylist(l)));const tracksById = new Map(songs.map(song => [song.id, song]));
   const tracks = l.ids.map(id => tracksById.get(id)).filter(Boolean);
@@ -890,9 +894,14 @@ function tagValue(tag) {
   return separator === -1 ? tag : tag.slice(separator + 2);
 }
 
+function mixFilterTag(tag) {
+  const category = tagCategory(tag);
+  return category && /^mood(?:\s+[12])?$/i.test(category.trim()) ? 'Mood: ' + tagValue(tag) : tag;
+}
+
 function searchFilterOptions(panel) {
   const groups = new Map(Object.keys(criteria).map(category => [category, []]));
-  for (const tag of new Set(songs.flatMap(song => song.tags))) {
+  for (const tag of new Set(songs.flatMap(song => song.tags.map(mixFilterTag)))) {
     const category = tagCategory(tag);
     if (!groups.has(category)) groups.set(category, []);
     groups.get(category).push(tag);
